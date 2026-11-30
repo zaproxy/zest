@@ -57,7 +57,9 @@ public class ZestLoopTokenIntegerSet extends ZestElement implements ZestLoopToke
 
     @Override
     public ZestLoopTokenIntegerSet deepCopy() {
-        return new ZestLoopTokenIntegerSet(this.start, this.end);
+        ZestLoopTokenIntegerSet copy = new ZestLoopTokenIntegerSet(this.start, this.end);
+        copy.setStep(this.step);
+        return copy;
     }
 
     @Override

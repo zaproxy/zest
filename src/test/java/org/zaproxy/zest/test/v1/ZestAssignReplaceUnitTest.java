@@ -120,4 +120,26 @@ class ZestAssignReplaceUnitTest {
         runtime.setVariable(varName, varValue);
         return runtime;
     }
+
+    @Test
+    void shouldReplaceWithLiteralDollarAndBackslashIfNotRegex() throws Exception {
+        // Given
+        String varName = "VarName";
+        ZestAssignReplace assign = new ZestAssignReplace(varName, "price", "$1\\", false, false);
+        // When
+        String assignment = assign.assign(null, createRuntime(varName, "The price"));
+        // Then
+        assertEquals("The $1\\", assignment);
+    }
+
+    @Test
+    void shouldReplaceWithGroupReferenceIfRegex() throws Exception {
+        // Given
+        String varName = "VarName";
+        ZestAssignReplace assign = new ZestAssignReplace(varName, "(a+)b", "$1c", true, false);
+        // When
+        String assignment = assign.assign(null, createRuntime(varName, "xaab"));
+        // Then
+        assertEquals("xaac", assignment);
+    }
 }

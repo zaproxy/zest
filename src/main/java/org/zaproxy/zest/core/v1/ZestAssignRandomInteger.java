@@ -44,7 +44,12 @@ public class ZestAssignRandomInteger extends ZestAssignment {
     }
 
     @Override
-    public String assign(ZestResponse response, ZestRuntime runtime) {
+    public String assign(ZestResponse response, ZestRuntime runtime)
+            throws ZestAssignFailException {
+        if (maxInt <= minInt) {
+            throw new ZestAssignFailException(
+                    this, "Max (" + maxInt + ") must be greater than min (" + minInt + ")");
+        }
         int val = minInt + rnd.nextInt(maxInt - minInt);
         return Integer.toString(val);
     }

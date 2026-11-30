@@ -144,4 +144,15 @@ class ZestLoopIntegerUnitTest {
             }
         }
     }
+
+    @Test
+    void shouldDeepCopyStep() {
+        // Given
+        ZestLoopInteger loop = new ZestLoopInteger(0, 10);
+        loop.setStep(3);
+        // When
+        ZestLoopInteger copy = loop.deepCopy();
+        // Then
+        assertEquals(3, copy.getStep());
+    }
 }
