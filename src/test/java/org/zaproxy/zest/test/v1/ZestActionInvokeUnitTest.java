@@ -6,11 +6,16 @@ package org.zaproxy.zest.test.v1;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.DisabledOnOs;
+import org.junit.jupiter.api.condition.OS;
+import org.junit.jupiter.api.io.TempDir;
 import org.zaproxy.zest.core.v1.ZestActionInvoke;
 import org.zaproxy.zest.core.v1.ZestJSON;
 import org.zaproxy.zest.core.v1.ZestResponse;
@@ -170,5 +175,22 @@ class ZestActionInvokeUnitTest {
             return Collections.emptyList();
         }
         return Arrays.asList(parameters);
+    }
+
+    @Test
+    @DisabledOnOs(OS.WINDOWS)
+    void shouldPassAllParametersToProgram(@TempDir Path dir) throws Exception {
+        // Given
+        Path program = dir.resolve("program");
+        Files.writeString(program, "#!/bin/sh\necho \"$@\"\n");
+        program.toFile().setExecutable(true);
+        ZestActionInvoke inv = new ZestActionInvoke();
+        inv.setVariableName("test");
+        inv.setScript(program.toString());
+        inv.setParameters(params(param("a", "1"), param("b", "2"), param("c", "3")));
+        // When
+        String result = inv.invoke(null, new TestRuntime());
+        // Then
+        assertEquals("a=1 b=2 c=3\n", result);
     }
 }

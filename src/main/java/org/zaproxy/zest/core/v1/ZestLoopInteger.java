@@ -112,6 +112,7 @@ public class ZestLoopInteger extends ZestLoop<Integer> {
         ZestLoopStateInteger state = this.getCurrentState().deepCopy();
         ZestLoopTokenIntegerSet set = this.getSet();
         ZestLoopInteger copy = new ZestLoopInteger(set.getStart(), set.getEnd());
+        copy.setStep(set.getStep());
         copy.setVariableName(this.getVariableName());
         for (ZestStatement stmt : this.getStatements()) {
             copy.addStatement(stmt.deepCopy());
@@ -169,7 +170,9 @@ public class ZestLoopInteger extends ZestLoop<Integer> {
      * @param newStart the new start index
      */
     public void setStart(int newStart) {
-        this.setSet(new ZestLoopTokenIntegerSet(newStart, getEnd()));
+        ZestLoopTokenIntegerSet newSet = new ZestLoopTokenIntegerSet(newStart, getEnd());
+        newSet.setStep(getStep());
+        this.setSet(newSet);
     }
 
     /**
@@ -178,6 +181,8 @@ public class ZestLoopInteger extends ZestLoop<Integer> {
      * @param newEnd the new end index
      */
     public void setEnd(int newEnd) {
-        this.setSet(new ZestLoopTokenIntegerSet(this.getStart(), newEnd));
+        ZestLoopTokenIntegerSet newSet = new ZestLoopTokenIntegerSet(getStart(), newEnd);
+        newSet.setStep(getStep());
+        this.setSet(newSet);
     }
 }

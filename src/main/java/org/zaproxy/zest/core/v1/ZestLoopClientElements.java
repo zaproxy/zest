@@ -37,9 +37,11 @@ public class ZestLoopClientElements extends ZestLoop<String> {
         ZestLoopClientElements copy;
         copy = new ZestLoopClientElements(this.getIndex());
         copy.setVariableName(getVariableName());
-        copy.setCurrentState(this.getCurrentState().deepCopy());
+        // The set refers to its loop, and the state is only created when the loop runs
+        copy.set =
+                new ZestLoopTokenClientElementsSet(
+                        copy, getWindowHandle(), getType(), getElement(), getAttribute());
         copy.setStatements(this.copyStatements());
-        copy.setSet(this.getSet().deepCopy());
         copy.setEnabled(this.isEnabled());
         return copy;
     }

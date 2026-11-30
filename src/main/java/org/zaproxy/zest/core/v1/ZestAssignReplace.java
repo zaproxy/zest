@@ -3,6 +3,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package org.zaproxy.zest.core.v1;
 
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
@@ -61,7 +62,9 @@ public class ZestAssignReplace extends ZestAssignment {
         }
         String orig = runtime.replaceVariablesInString(var, false);
         try {
-            return createPattern().matcher(orig).replaceAll(replacement);
+            return createPattern()
+                    .matcher(orig)
+                    .replaceAll(regex ? replacement : Matcher.quoteReplacement(replacement));
         } catch (Exception e) {
             throw new ZestAssignFailException(this, e.getMessage());
         }

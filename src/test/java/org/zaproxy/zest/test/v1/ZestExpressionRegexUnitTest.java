@@ -147,4 +147,40 @@ class ZestExpressionRegexUnitTest {
         runtime.setVariable(varName, varValue);
         return runtime;
     }
+
+    @Test
+    void shouldIgnoreCaseAfterSettingRegexIfNotCaseExact() {
+        // Given
+        String varName = "var";
+        ZestExpressionRegex regexExpr = new ZestExpressionRegex(varName, "abc");
+        regexExpr.setRegex("XYZ");
+        // When
+        boolean result = regexExpr.isTrue(createRuntime(varName, "xyz"));
+        // Then
+        assertTrue(result);
+    }
+
+    @Test
+    void shouldMatchCaseAfterSettingCaseExact() {
+        // Given
+        String varName = "var";
+        ZestExpressionRegex regexExpr = new ZestExpressionRegex(varName, "XYZ");
+        regexExpr.setCaseExact(true);
+        // When
+        boolean result = regexExpr.isTrue(createRuntime(varName, "xyz"));
+        // Then
+        assertFalse(result);
+    }
+
+    @Test
+    void shouldIgnoreCaseAfterClearingCaseExact() {
+        // Given
+        String varName = "var";
+        ZestExpressionRegex regexExpr = new ZestExpressionRegex(varName, "XYZ", true, false);
+        regexExpr.setCaseExact(false);
+        // When
+        boolean result = regexExpr.isTrue(createRuntime(varName, "xyz"));
+        // Then
+        assertTrue(result);
+    }
 }
