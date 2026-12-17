@@ -5,6 +5,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Added
+- Add `ZestClientScript` to execute JavaScript in the client, with arguments (variables replaced) and optionally assigning the returned value (JSON, if not a string) to a variable.
+
 ### Changed
 - Update dependencies.
 
