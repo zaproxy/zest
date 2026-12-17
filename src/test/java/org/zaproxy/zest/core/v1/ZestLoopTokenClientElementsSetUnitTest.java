@@ -3,12 +3,15 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package org.zaproxy.zest.core.v1;
 
+import java.util.List;
+
 /** Unit tests for {@link ZestLoopTokenClientElementsSet}. */
 class ZestLoopTokenClientElementsSetUnitTest extends BaseZestElementTests {
 
     @Override
-    protected ZestElement getElementForSerialization() {
-        return new ZestLoopTokenClientElementsSet(
-                null, "windowHandle", "xpath", "//input[0]", "type");
+    protected List<ZestElement> getElementsForSerialization() {
+        return List.of(
+                new ZestLoopTokenClientElementsSet(
+                        null, "windowHandle", "xpath", "//input[0]", "type"));
     }
 }

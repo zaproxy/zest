@@ -17,10 +17,10 @@ import org.zaproxy.zest.testutils.ShadowDomPage;
 class ZestClientElementSendKeysUnitTest extends BaseZestElementTests {
 
     @Override
-    protected ZestElement getElementForSerialization() {
+    protected List<ZestElement> getElementsForSerialization() {
         var element = new ZestClientElementSendKeys("windowHandle", "xpath", "element", "value");
         element.setWaitForMsec(2);
-        return element;
+        return List.of(element);
     }
 
     @Nested

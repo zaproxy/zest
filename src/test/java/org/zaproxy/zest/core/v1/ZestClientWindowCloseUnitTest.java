@@ -3,11 +3,13 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package org.zaproxy.zest.core.v1;
 
+import java.util.List;
+
 /** Unit tests for {@link ZestClientWindowClose}. */
 class ZestClientWindowCloseUnitTest extends BaseZestElementTests {
 
     @Override
-    protected ZestElement getElementForSerialization() {
-        return new ZestClientWindowClose("windowHandle", 10);
+    protected List<ZestElement> getElementsForSerialization() {
+        return List.of(new ZestClientWindowClose("windowHandle", 10));
     }
 }

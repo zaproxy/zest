@@ -3,11 +3,13 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package org.zaproxy.zest.core.v1;
 
+import java.util.List;
+
 /** Unit tests for {@link ZestHttpAuthentication}. */
 class ZestHttpAuthenticationUnitTest extends BaseZestElementTests {
 
     @Override
-    protected ZestElement getElementForSerialization() {
-        return new ZestHttpAuthentication("site", "realm", "username", "password");
+    protected List<ZestElement> getElementsForSerialization() {
+        return List.of(new ZestHttpAuthentication("site", "realm", "username", "password"));
     }
 }

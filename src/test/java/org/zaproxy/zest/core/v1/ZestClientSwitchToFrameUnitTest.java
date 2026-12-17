@@ -10,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import fi.iki.elonen.NanoHTTPD.IHTTPSession;
 import fi.iki.elonen.NanoHTTPD.Response;
 import java.time.Duration;
+import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Nested;
@@ -31,8 +32,8 @@ import org.zaproxy.zest.testutils.NanoServerHandler;
 class ZestClientSwitchToFrameUnitTest extends BaseZestElementTests {
 
     @Override
-    protected ZestElement getElementForSerialization() {
-        return new ZestClientSwitchToFrame("windowHandle", 1, "frame", true, 2);
+    protected List<ZestElement> getElementsForSerialization() {
+        return List.of(new ZestClientSwitchToFrame("windowHandle", 1, "frame", true, 2));
     }
 
     @Test

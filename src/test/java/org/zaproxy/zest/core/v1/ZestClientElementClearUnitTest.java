@@ -17,10 +17,10 @@ import org.zaproxy.zest.testutils.ShadowDomPage;
 class ZestClientElementClearUnitTest extends BaseZestElementTests {
 
     @Override
-    protected ZestElement getElementForSerialization() {
+    protected List<ZestElement> getElementsForSerialization() {
         var element = new ZestClientElementClear("windowHandle", "xpath", "element");
         element.setWaitForMsec(1);
-        return element;
+        return List.of(element);
     }
 
     @Nested

@@ -570,6 +570,10 @@ public class ZestScript extends ZestStatement implements ZestContainer {
                 tokens.add(((ZestClientAssignCookie) next).getVariableName());
             } else if (next instanceof ZestClientElementAssign) {
                 tokens.add(((ZestClientElementAssign) next).getVariableName());
+            } else if (next instanceof ZestClientScript) {
+                addOptionalVariableName(tokens, ((ZestClientScript) next).getVariableName());
+            } else if (next instanceof ZestClientScreenshot) {
+                addOptionalVariableName(tokens, ((ZestClientScreenshot) next).getVariableName());
             } else if (next instanceof ZestLoop) {
                 tokens.add(((ZestLoop<?>) next).getVariableName());
             }
@@ -577,6 +581,12 @@ public class ZestScript extends ZestStatement implements ZestContainer {
         }
 
         return tokens;
+    }
+
+    private static void addOptionalVariableName(Set<String> tokens, String variableName) {
+        if (variableName != null && !variableName.isEmpty()) {
+            tokens.add(variableName);
+        }
     }
 
     /**

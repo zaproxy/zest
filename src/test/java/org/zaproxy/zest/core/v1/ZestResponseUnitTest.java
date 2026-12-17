@@ -4,17 +4,15 @@
 package org.zaproxy.zest.core.v1;
 
 import java.net.URI;
+import java.util.List;
 
 /** Unit tests for {@link ZestResponse}. */
 class ZestResponseUnitTest extends BaseZestElementTests {
 
     @Override
-    protected ZestElement getElementForSerialization() {
-        try {
-            return new ZestResponse(
-                    new URI("https://www.example.org/").toURL(), "headers", "body", 404, 100);
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
+    protected List<ZestElement> getElementsForSerialization() throws Exception {
+        return List.of(
+                new ZestResponse(
+                        new URI("https://www.example.org/").toURL(), "headers", "body", 404, 100));
     }
 }

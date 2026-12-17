@@ -3,14 +3,16 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package org.zaproxy.zest.core.v1;
 
+import java.util.List;
+
 /** Unit tests for {@link ZestLoopRegex}. */
 class ZestLoopRegexUnitTest extends BaseZestElementTests {
 
     @Override
-    protected ZestElement getElementForSerialization() {
+    protected List<ZestElement> getElementsForSerialization() {
         var element = new ZestLoopRegex("variableName", "inputVariableName", "regex", 1, true);
         element.addStatement(new ZestComment("Comment 1"));
         element.addStatement(new ZestComment("Comment 2"));
-        return element;
+        return List.of(element);
     }
 }

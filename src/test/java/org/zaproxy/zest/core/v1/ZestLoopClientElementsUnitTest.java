@@ -3,19 +3,20 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package org.zaproxy.zest.core.v1;
 
+import java.util.List;
 import org.apache.commons.lang3.ArrayUtils;
 
 /** Unit tests for {@link ZestLoopClientElements}. */
 class ZestLoopClientElementsUnitTest extends BaseZestElementTests {
 
     @Override
-    protected ZestElement getElementForSerialization() {
+    protected List<ZestElement> getElementsForSerialization() {
         var element =
                 new ZestLoopClientElements(
                         "variableName", "windowHandle", "xapth", "element", "attribute");
         element.addStatement(new ZestComment("Comment A"));
         element.addStatement(new ZestComment("Comment B"));
-        return element;
+        return List.of(element);
     }
 
     @Override
