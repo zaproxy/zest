@@ -15,6 +15,17 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
+      - name: Install Firefox 160.0.1
+        # Firefox 161+ on Linux breaks the off-screen click tests.
+        run: |
+          sudo install -d -m 0755 /etc/apt/keyrings
+          wget -q https://packages.mozilla.org/apt/repo-signing-key.gpg -O- | sudo tee /etc/apt/keyrings/packages.mozilla.org.asc > /dev/null
+          gpg --homedir "$(mktemp -d)" --show-keys --with-colons /etc/apt/keyrings/packages.mozilla.org.asc | grep -q "^fpr:::::::::35BAA0B33E9EB396F59CA838C0BA5CE6DC6315A3:"
+          echo "deb [signed-by=/etc/apt/keyrings/packages.mozilla.org.asc] https://packages.mozilla.org/apt mozilla main" | sudo tee /etc/apt/sources.list.d/mozilla.list > /dev/null
+          printf 'Package: *\nPin: origin packages.mozilla.org\nPin-Priority: 1000\n' | sudo tee /etc/apt/preferences.d/mozilla > /dev/null
+          sudo apt-get update
+          sudo apt-get install -y --allow-downgrades firefox=160.0.1~build1
+          firefox --version
       - uses: actions/setup-java@v6
         with:
           distribution: 'temurin'
