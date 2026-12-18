@@ -3,7 +3,14 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package org.zaproxy.zest.core.v1;
 
+import java.time.Duration;
+import org.openqa.selenium.NoSuchFrameException;
+import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.support.ui.ExpectedCondition;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
+import org.zaproxy.zest.impl.ZestUtils;
 
 /**
  * A class which allows you to get a session associated with a popup window
@@ -16,6 +23,7 @@ public class ZestClientSwitchToFrame extends ZestClient {
     private int frameIndex = -1;
     private String frameName = null;
     private boolean parent = false;
+    private int waitForMsec = 0;
 
     public ZestClientSwitchToFrame() {
         super();
@@ -30,11 +38,27 @@ public class ZestClientSwitchToFrame extends ZestClient {
      * @param parent
      */
     public ZestClientSwitchToFrame(String windowHandle, int index, String name, boolean parent) {
+        this(windowHandle, index, name, parent, 0);
+    }
+
+    /**
+     * Only one of index, name or parent=true should be used
+     *
+     * @param windowHandle
+     * @param index
+     * @param name
+     * @param parent
+     * @param waitForMsec the time to wait for the frame to be available, in milliseconds.
+     * @since 0.38.0
+     */
+    public ZestClientSwitchToFrame(
+            String windowHandle, int index, String name, boolean parent, int waitForMsec) {
         super();
         this.windowHandle = windowHandle;
         this.frameIndex = index;
         this.frameName = name;
         this.parent = parent;
+        this.waitForMsec = waitForMsec;
     }
 
     public String getWindowHandle() {
@@ -48,7 +72,8 @@ public class ZestClientSwitchToFrame extends ZestClient {
     @Override
     public ZestStatement deepCopy() {
         ZestClientSwitchToFrame copy =
-                new ZestClientSwitchToFrame(windowHandle, frameIndex, frameName, parent);
+                new ZestClientSwitchToFrame(
+                        windowHandle, frameIndex, frameName, parent, waitForMsec);
         copy.setEnabled(this.isEnabled());
         return copy;
     }
@@ -77,6 +102,32 @@ public class ZestClientSwitchToFrame extends ZestClient {
         this.parent = parent;
     }
 
+    /**
+     * Gets the time to wait for the frame to be available.
+     *
+     * <p>Not used when switching to the parent frame.
+     *
+     * @return the time in milliseconds, zero or negative to not wait.
+     * @since 0.38.0
+     * @see #setWaitForMsec(int)
+     */
+    public int getWaitForMsec() {
+        return waitForMsec;
+    }
+
+    /**
+     * Sets the time to wait for the frame to be available.
+     *
+     * <p>Not used when switching to the parent frame.
+     *
+     * @param waitForMsec the time in milliseconds, zero or negative to not wait.
+     * @since 0.38.0
+     * @see #getWaitForMsec()
+     */
+    public void setWaitForMsec(int waitForMsec) {
+        this.waitForMsec = waitForMsec;
+    }
+
     @Override
     public boolean isPassive() {
         return false;
@@ -92,12 +143,34 @@ public class ZestClientSwitchToFrame extends ZestClient {
                     this, "No client: " + runtime.getVariable(getWindowHandle()));
         }
 
-        if (this.frameIndex >= 0) {
-            wd.switchTo().frame(this.frameIndex);
-        } else if (this.isParent()) {
+        if (frameIndex < 0 && isParent()) {
             wd.switchTo().parentFrame();
+            return windowHandle;
+        }
+
+        String name = frameName == null ? null : runtime.replaceVariablesInString(frameName, false);
+        if (waitForMsec > 0) {
+            WebDriverWait wait = new WebDriverWait(wd, Duration.ofMillis(waitForMsec));
+            ExpectedCondition<WebDriver> frameAvailable =
+                    frameIndex >= 0
+                            ? ExpectedConditions.frameToBeAvailableAndSwitchToIt(frameIndex)
+                            : ExpectedConditions.frameToBeAvailableAndSwitchToIt(name);
+            try {
+                ZestUtils.withoutImplicitWait(wd, () -> wait.until(frameAvailable));
+            } catch (TimeoutException e) {
+                throw new ZestClientFailException(this, e);
+            }
         } else {
-            wd.switchTo().frame(this.frameName);
+            try {
+                ZestUtils.withoutImplicitWait(
+                        wd,
+                        () ->
+                                frameIndex >= 0
+                                        ? wd.switchTo().frame(frameIndex)
+                                        : wd.switchTo().frame(name));
+            } catch (NoSuchFrameException e) {
+                throw new ZestClientFailException(this, e);
+            }
         }
 
         return this.windowHandle;
