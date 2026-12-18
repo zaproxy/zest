@@ -41,9 +41,11 @@ public class ZestLoopRegex extends ZestLoop<String> {
         ZestLoopRegex copy;
         copy = new ZestLoopRegex(this.getIndex());
         copy.setVariableName(getVariableName());
-        copy.setCurrentState(this.getCurrentState().deepCopy());
+        // The set refers to its loop, and the state is only created when the loop runs
+        copy.set =
+                new ZestLoopTokenRegexSet(
+                        copy, getInputVariableName(), getRegex(), getGroupIndex(), isCaseExact());
         copy.setStatements(this.copyStatements());
-        copy.setSet(this.getSet().deepCopy());
         copy.setEnabled(this.isEnabled());
         return copy;
     }

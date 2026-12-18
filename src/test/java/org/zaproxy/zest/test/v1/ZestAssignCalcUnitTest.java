@@ -327,4 +327,14 @@ class ZestAssignCalcUnitTest {
         // Then
         assertEquals("0", result);
     }
+
+    @Test
+    void shouldFailTheAssignWhenDividingByZero() throws Exception {
+        // Given
+        ZestAssignCalc assignCalc =
+                new ZestAssignCalc("Var", "6", ZestAssignCalc.OPERAND_DIVIDE, "0");
+        // When / Then
+        assertThrows(
+                ZestAssignFailException.class, () -> assignCalc.assign(null, new TestRuntime()));
+    }
 }

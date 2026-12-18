@@ -67,6 +67,9 @@ public class ZestAssignCalc extends ZestAssignment {
         } else if (OPERAND_MULTIPLY.equals(operation)) {
             return Integer.toString(operA * operB);
         } else if (OPERAND_DIVIDE.equals(operation)) {
+            if (operB == 0) {
+                throw new ZestAssignFailException(this, "Divide by zero");
+            }
             return Integer.toString(operA / operB);
         }
         throw new ZestAssignFailException(this, "Invalid operation");
