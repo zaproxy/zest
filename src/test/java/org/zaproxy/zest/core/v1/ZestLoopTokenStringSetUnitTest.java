@@ -9,7 +9,7 @@ import java.util.List;
 class ZestLoopTokenStringSetUnitTest extends BaseZestElementTests {
 
     @Override
-    protected ZestElement getElementForSerialization() {
-        return new ZestLoopTokenStringSet(List.of("A", "B", "C"));
+    protected List<ZestElement> getElementsForSerialization() {
+        return List.of(new ZestLoopTokenStringSet(List.of("A", "B", "C")));
     }
 }

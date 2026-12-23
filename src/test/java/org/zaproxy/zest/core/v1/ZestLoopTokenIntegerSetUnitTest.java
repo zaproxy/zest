@@ -3,13 +3,15 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package org.zaproxy.zest.core.v1;
 
+import java.util.List;
+
 /** Unit tests for {@link ZestLoopTokenIntegerSet}. */
 class ZestLoopTokenIntegerSetUnitTest extends BaseZestElementTests {
 
     @Override
-    protected ZestElement getElementForSerialization() {
+    protected List<ZestElement> getElementsForSerialization() {
         var element = new ZestLoopTokenIntegerSet(0, 10);
         element.setStep(2);
-        return element;
+        return List.of(element);
     }
 }

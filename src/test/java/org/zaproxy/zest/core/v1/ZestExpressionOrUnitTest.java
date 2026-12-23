@@ -9,13 +9,13 @@ import java.util.List;
 class ZestExpressionOrUnitTest extends BaseZestElementTests {
 
     @Override
-    protected ZestElement getElementForSerialization() {
+    protected List<ZestElement> getElementsForSerialization() {
         var element =
                 new ZestExpressionOr(
                         List.of(
                                 new ZestExpressionIsInteger("variableName1", true),
                                 new ZestExpressionIsInteger("variableName2", false)));
         element.setInverse(true);
-        return element;
+        return List.of(element);
     }
 }

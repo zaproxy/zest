@@ -10,9 +10,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.zaproxy.zest.core.v1.ZestAssignFieldValue;
 import org.zaproxy.zest.core.v1.ZestAssignStringDelimiters;
 import org.zaproxy.zest.core.v1.ZestClientLaunch;
+import org.zaproxy.zest.core.v1.ZestClientScreenshot;
+import org.zaproxy.zest.core.v1.ZestClientScript;
 import org.zaproxy.zest.core.v1.ZestClientWindowHandle;
 import org.zaproxy.zest.core.v1.ZestConditional;
 import org.zaproxy.zest.core.v1.ZestExpressionRegex;
@@ -301,6 +305,62 @@ class ZestScriptUnitTest {
         // Then
         assertEquals(1, script2.getOptions().size());
         assertThat(script2.getOptions()).containsEntry(ZestScript.STATEMENT_DELAY_MS, "10");
+    }
+
+    @Test
+    void shouldIncludeVariableNameOfClientScript() {
+        // Given
+        ZestScript script = new ZestScript();
+        script.add(new ZestClientScript("handle", "return 1;", "var"));
+
+        // When
+        Set<String> variableNames = script.getVariableNames();
+
+        // Then
+        assertThat(variableNames).contains("var");
+    }
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    void shouldNotIncludeMissingVariableNameOfClientScript(String variableName) {
+        // Given
+        ZestScript script = new ZestScript();
+        int defaultSize = script.getVariableNames().size();
+        script.add(new ZestClientScript("handle", "return 1;", variableName));
+
+        // When
+        Set<String> variableNames = script.getVariableNames();
+
+        // Then
+        assertThat(variableNames).hasSize(defaultSize).doesNotContain(variableName);
+    }
+
+    @Test
+    void shouldIncludeVariableNameOfClientScreenshot() {
+        // Given
+        ZestScript script = new ZestScript();
+        script.add(new ZestClientScreenshot("handle", null, "var"));
+
+        // When
+        Set<String> variableNames = script.getVariableNames();
+
+        // Then
+        assertThat(variableNames).contains("var");
+    }
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    void shouldNotIncludeMissingVariableNameOfClientScreenshot(String variableName) {
+        // Given
+        ZestScript script = new ZestScript();
+        int defaultSize = script.getVariableNames().size();
+        script.add(new ZestClientScreenshot("handle", "/path", variableName));
+
+        // When
+        Set<String> variableNames = script.getVariableNames();
+
+        // Then
+        assertThat(variableNames).hasSize(defaultSize).doesNotContain(variableName);
     }
 
     private static ZestClientLaunch createClientLaunch(String handle) {

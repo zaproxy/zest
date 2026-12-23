@@ -8,9 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Allow to wait for the frame in the switch to frame client statement, through `waitForMsec`.
 - Replace variables in the frame name of the switch to frame client statement.
+- Add `ZestClientScript` to execute JavaScript in the client, with arguments (variables replaced) and optionally assigning the returned value (JSON, if not a string) to a variable.
 
 ### Changed
 - Update dependencies.
+
+### Fixed
+- Include the variable of the screenshot client statement in the script's variable names.
 
 ## [0.37.0] - 2026-11-11
 ### Added

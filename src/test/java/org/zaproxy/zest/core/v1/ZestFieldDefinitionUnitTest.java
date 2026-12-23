@@ -3,13 +3,15 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package org.zaproxy.zest.core.v1;
 
+import java.util.List;
+
 /** Unit tests for {@link ZestFieldDefinition}. */
 class ZestFieldDefinitionUnitTest extends BaseZestElementTests {
 
     @Override
-    protected ZestElement getElementForSerialization() {
+    protected List<ZestElement> getElementsForSerialization() {
         var element = new ZestFieldDefinition("formName", "fieldName");
         element.setFormIndex(1);
-        return element;
+        return List.of(element);
     }
 }
