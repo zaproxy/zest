@@ -9,11 +9,15 @@ import java.io.Reader;
 import java.io.Writer;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.Stack;
 import javax.script.ScriptEngineFactory;
 import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebDriverException;
 import org.zaproxy.zest.core.v1.ZestAction;
 import org.zaproxy.zest.core.v1.ZestActionFailException;
 import org.zaproxy.zest.core.v1.ZestAssertFailException;
@@ -63,7 +67,13 @@ public class ZestBasicRunner implements ZestRunner, ZestRuntime {
     private Stack<ZestLoop<?>> loops = new Stack<>();
     private boolean skipStatements = false;
 
-    private Map<String, WebDriver> webDriverMap = new HashMap<>();
+    private Map<String, WindowBinding> webDriverMap = new HashMap<>();
+
+    /**
+     * The windows of the WebDrivers, in the order they were found (oldest first). The windows found
+     * in the same refresh keep the order the WebDriver lists them in.
+     */
+    private Map<String, WebDriver> knownWindows = new LinkedHashMap<>();
 
     /**
      * New Zest basic runner with default settings.
@@ -614,8 +624,9 @@ public class ZestBasicRunner implements ZestRunner, ZestRuntime {
 
     @Override
     public void addWebDriver(String handle, WebDriver wd) {
-        webDriverMap.put(handle, wd);
+        webDriverMap.put(handle, new WindowBinding(wd, getCurrentWindow(wd)));
         ZestUtils.turnOnImplicitWait(wd);
+        refreshWindows();
     }
 
     @Override
@@ -623,17 +634,103 @@ public class ZestBasicRunner implements ZestRunner, ZestRuntime {
         webDriverMap.remove(handle);
     }
 
+    /**
+     * Gets the {@code WebDriver} associated with the given handle.
+     *
+     * <p>The {@code WebDriver} is switched to the window associated with the handle, if not already
+     * in that window. Switching windows resets the frame selection, so a frame selected for a
+     * handle is lost after using another handle (in other window) of the same {@code WebDriver}.
+     */
     @Override
     public WebDriver getWebDriver(String handle) {
-        return webDriverMap.get(handle);
+        WindowBinding binding = webDriverMap.get(handle);
+        if (binding == null) {
+            return null;
+        }
+        WebDriver wd = binding.driver();
+        String window = binding.window();
+        if (window != null && !window.equals(getCurrentWindow(wd))) {
+            try {
+                wd.switchTo().window(window);
+            } catch (WebDriverException e) {
+                debug("Failed to switch to window " + window + " of " + handle + ": " + e);
+                return null;
+            }
+        }
+        return wd;
     }
 
     @Override
     public List<WebDriver> getWebDrivers() {
         List<WebDriver> list = new ArrayList<>();
-        for (WebDriver wd : this.webDriverMap.values()) {
-            list.add(wd);
+        for (WindowBinding binding : this.webDriverMap.values()) {
+            if (list.stream().noneMatch(wd -> wd == binding.driver())) {
+                list.add(binding.driver());
+            }
         }
         return list;
     }
+
+    @Override
+    public WebDriver getNewestWindow() {
+        refreshWindows();
+        Set<String> boundWindows = new HashSet<>();
+        for (WindowBinding binding : webDriverMap.values()) {
+            if (binding.window() != null) {
+                boundWindows.add(binding.window());
+            }
+        }
+
+        List<Map.Entry<String, WebDriver>> windows = new ArrayList<>(knownWindows.entrySet());
+        for (int i = windows.size() - 1; i >= 0; i--) {
+            Map.Entry<String, WebDriver> entry = windows.get(i);
+            if (boundWindows.contains(entry.getKey())) {
+                continue;
+            }
+            try {
+                return entry.getValue().switchTo().window(entry.getKey());
+            } catch (WebDriverException e) {
+                debug("Failed to switch to window " + entry.getKey() + ": " + e);
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Refreshes the windows of the WebDrivers, keeping the order in which they were found and
+     * removing the ones that no longer exist.
+     */
+    private void refreshWindows() {
+        Map<String, WebDriver> currentWindows = new HashMap<>();
+        List<String> newWindows = new ArrayList<>();
+        for (WebDriver wd : getWebDrivers()) {
+            Set<String> handles;
+            try {
+                handles = wd.getWindowHandles();
+            } catch (WebDriverException e) {
+                continue;
+            }
+            if (handles == null) {
+                continue;
+            }
+            for (String wh : handles) {
+                currentWindows.put(wh, wd);
+                if (!knownWindows.containsKey(wh)) {
+                    newWindows.add(wh);
+                }
+            }
+        }
+        knownWindows.keySet().retainAll(currentWindows.keySet());
+        newWindows.forEach(wh -> knownWindows.put(wh, currentWindows.get(wh)));
+    }
+
+    private static String getCurrentWindow(WebDriver wd) {
+        try {
+            return wd.getWindowHandle();
+        } catch (WebDriverException e) {
+            return null;
+        }
+    }
+
+    private record WindowBinding(WebDriver driver, String window) {}
 }

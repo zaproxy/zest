@@ -148,4 +148,17 @@ public interface ZestRuntime extends ZestOutputWriter {
      * @return all the {@code WebDriver}s.
      */
     List<WebDriver> getWebDrivers();
+
+    /**
+     * Gets the {@code WebDriver} of the newest window, that is, the most recently opened window
+     * that is not associated with any handle.
+     *
+     * <p>The returned {@code WebDriver} is switched to that window.
+     *
+     * @return the {@code WebDriver}, or {@code null} if no window is available.
+     * @since 0.38.0
+     */
+    default WebDriver getNewestWindow() {
+        return null;
+    }
 }
