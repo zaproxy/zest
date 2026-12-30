@@ -53,8 +53,12 @@ public class ZestClientAssignCookie extends ZestClient {
     }
 
     @Override
-    public String invoke(ZestRuntime runtime) {
+    public String invoke(ZestRuntime runtime) throws ZestClientFailException {
         WebDriver wd = runtime.getWebDriver(this.getWindowHandle());
+        if (wd == null) {
+            throw new ZestClientFailException(
+                    this, "No client: " + runtime.getVariable(getWindowHandle()));
+        }
         String val = "";
 
         if (cookieName != null && cookieName.length() > 0) {

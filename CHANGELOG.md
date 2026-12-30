@@ -9,11 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Allow to wait for the frame in the switch to frame client statement, through `waitForMsec`.
 - Replace variables in the frame name of the switch to frame client statement.
 - Add `ZestClientScript` to execute JavaScript in the client, with arguments (variables replaced) and optionally assigning the returned value (JSON, if not a string) to a variable.
+- Allow the client window handle statement to wait for the window (`waitForMsec`) and to use the newest window (`newest`) instead of matching the URL.
 
 ### Changed
 - Update dependencies.
+- The runner switches to the window associated with the handle when getting its client.
 
 ### Fixed
+- Stop looking for windows after the first match in the client window handle statement.
 - Include the variable of the screenshot client statement in the script's variable names.
 
 ## [0.37.0] - 2026-11-11
