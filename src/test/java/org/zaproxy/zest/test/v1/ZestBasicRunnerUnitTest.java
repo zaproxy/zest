@@ -20,9 +20,12 @@ import java.net.URL;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.zaproxy.zest.core.v1.ZestComment;
 import org.zaproxy.zest.core.v1.ZestRequest;
 import org.zaproxy.zest.core.v1.ZestResponse;
@@ -217,13 +220,13 @@ class ZestBasicRunnerUnitTest extends ServerBasedTest {
         assertThat(runner.getLastRequest().getHeaders()).doesNotContain("Connection");
     }
 
-    @Test
-    void shouldSendPutRequestWithBody() throws Exception {
+    @ParameterizedTest
+    @MethodSource("methods")
+    void shouldSendRequestWithBody(String method) throws Exception {
         // Given
         ZestScript script = new ZestScript();
         ZestRequest request = new ZestRequest();
         URL url = createUrl(getServerUrl(PATH_SERVER_FILE));
-        String method = "PUT";
         request.setMethod(method);
         request.setUrl(url);
         String data = "Content Request Body";
@@ -239,8 +242,42 @@ class ZestBasicRunnerUnitTest extends ServerBasedTest {
         assertThat(request.getUrl()).isEqualTo(url);
         assertThat(request.getData()).isEqualTo(data);
         Request actualRequest = assertThat(server.getRequests()).hasSize(1).actual().get(0);
-        assertThat(actualRequest.method()).isEqualTo("PUT");
+        assertThat(actualRequest.method()).isEqualTo(method);
         assertThat(actualRequest.body()).isEqualTo(data);
+        assertThat(actualRequest.headers()).containsEntry("content-length", "20");
+    }
+
+    @ParameterizedTest
+    @MethodSource("methods")
+    void shouldNotSendBodyIfNone(String method) throws Exception {
+        // Given
+        ZestScript script = new ZestScript();
+        ZestRequest request = new ZestRequest();
+        request.setMethod(method);
+        request.setUrl(createUrl(getServerUrl(PATH_SERVER_FILE)));
+        request.setData("");
+        script.add(request);
+        ZestBasicRunner runner = new ZestBasicRunner();
+        // When
+        runner.run(script, new HashMap<String, String>());
+        // Then
+        Request actualRequest = assertThat(server.getRequests()).hasSize(1).actual().get(0);
+        assertThat(actualRequest.method()).isEqualTo(method);
+        assertThat(actualRequest.body()).isEmpty();
+    }
+
+    static Stream<String> methods() {
+        return Stream.of(
+                "DELETE",
+                "GET",
+                "HEAD",
+                "MKCOL",
+                "OPTIONS",
+                "PATCH",
+                "POST",
+                "PROPFIND",
+                "PUT",
+                "TRACE");
     }
 
     @Test
