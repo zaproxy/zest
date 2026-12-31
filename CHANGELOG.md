@@ -12,8 +12,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - Update dependencies.
+- `ZestAssignCalc` and `ZestAssignRandomInteger` fail the assignment (`ZestAssignFailException`) on a divide by zero or an invalid range, instead of throwing a runtime exception.
 
 ### Fixed
+- `ZestLoopInteger` copies did not keep the step, nor did changing the start or end.
+- `ZestLoopRegex` and `ZestLoopClientElements` could not be copied before being run, and copies did not keep their settings.
+- `ZestComment` copies did not keep the index and enabled state.
+- `ZestExpressionRegex` ignored the case exact setting after the regex or case exact setting was changed.
+- `ZestAssignReplace` treated `$` and `\` in the replacement as special characters even when not using a regex.
+- `ZestActionInvoke` failed to run programs when given more than one parameter.
 - Include the variable of the screenshot client statement in the script's variable names.
 
 ## [0.37.0] - 2026-11-11

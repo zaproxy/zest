@@ -144,4 +144,39 @@ class ZestLoopIntegerUnitTest {
             }
         }
     }
+
+    @Test
+    void shouldDeepCopyStep() {
+        // Given
+        ZestLoopInteger loop = new ZestLoopInteger(0, 10);
+        loop.setStep(3);
+        // When
+        ZestLoopInteger copy = loop.deepCopy();
+        // Then
+        assertEquals(3, copy.getStep());
+    }
+
+    @Test
+    void shouldKeepStepWhenSettingStart() {
+        // Given
+        ZestLoopInteger loop = new ZestLoopInteger(0, 10);
+        loop.setStep(3);
+        // When
+        loop.setStart(1);
+        // Then
+        assertEquals(1, loop.getStart());
+        assertEquals(3, loop.getStep());
+    }
+
+    @Test
+    void shouldKeepStepWhenSettingEnd() {
+        // Given
+        ZestLoopInteger loop = new ZestLoopInteger(0, 10);
+        loop.setStep(3);
+        // When
+        loop.setEnd(20);
+        // Then
+        assertEquals(20, loop.getEnd());
+        assertEquals(3, loop.getStep());
+    }
 }

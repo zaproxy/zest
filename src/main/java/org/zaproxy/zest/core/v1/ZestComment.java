@@ -23,7 +23,10 @@ public class ZestComment extends ZestStatement {
 
     @Override
     public ZestComment deepCopy() {
-        return new ZestComment(comment);
+        ZestComment copy = new ZestComment(getIndex());
+        copy.setComment(comment);
+        copy.setEnabled(isEnabled());
+        return copy;
     }
 
     @Override

@@ -50,13 +50,16 @@ public class ZestExpressionRegex extends ZestExpression {
         this.variableName = variableName;
         this.caseExact = caseExact;
         this.regex = regex;
-        if (regex != null) {
-            if (caseExact) {
-                this.pattern = Pattern.compile(regex);
-            } else {
-                this.pattern = Pattern.compile(regex, Pattern.CASE_INSENSITIVE);
-            }
+        this.pattern = createPattern();
+    }
+
+    private Pattern createPattern() {
+        if (regex == null) {
+            return null;
         }
+        return caseExact
+                ? Pattern.compile(regex)
+                : Pattern.compile(regex, Pattern.CASE_INSENSITIVE);
     }
 
     @Override
@@ -66,11 +69,7 @@ public class ZestExpressionRegex extends ZestExpression {
             return false;
         }
         if (pattern == null) {
-            if (caseExact) {
-                this.pattern = Pattern.compile(regex);
-            } else {
-                this.pattern = Pattern.compile(regex, Pattern.CASE_INSENSITIVE);
-            }
+            this.pattern = createPattern();
         }
 
         return pattern.matcher(str).find();
@@ -110,7 +109,7 @@ public class ZestExpressionRegex extends ZestExpression {
      */
     public void setRegex(String regex) {
         this.regex = regex;
-        this.pattern = regex != null ? Pattern.compile(regex) : null;
+        this.pattern = createPattern();
     }
 
     /**
@@ -129,6 +128,7 @@ public class ZestExpressionRegex extends ZestExpression {
      */
     public void setCaseExact(boolean caseExact) {
         this.caseExact = caseExact;
+        this.pattern = createPattern();
     }
 
     @Override

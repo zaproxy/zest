@@ -137,7 +137,7 @@ public class ZestActionInvoke extends ZestAction {
                     cmdarray[0] = f.getAbsolutePath();
                     int i = 1;
                     for (String[] kvPair : this.parameters) {
-                        cmdarray[i] =
+                        cmdarray[i++] =
                                 kvPair[0]
                                         + "="
                                         + runtime.replaceVariablesInString(kvPair[1], false);
